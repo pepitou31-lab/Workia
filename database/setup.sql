@@ -1,0 +1,138 @@
+CREATE DATABASE IF NOT EXISTS workia CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE workia;
+
+-- Tabla roles
+CREATE TABLE IF NOT EXISTS roles (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(255) UNIQUE NOT NULL,
+  descripcion VARCHAR(255),
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Tabla users con role_id
+CREATE TABLE IF NOT EXISTS users (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) UNIQUE NOT NULL,
+  email_verified_at TIMESTAMP NULL DEFAULT NULL,
+  password VARCHAR(255) NOT NULL,
+  remember_token VARCHAR(100),
+  role_id BIGINT UNSIGNED,
+  phone VARCHAR(255),
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Tabla empresas
+CREATE TABLE IF NOT EXISTS empresas (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  usuario_id BIGINT UNSIGNED NOT NULL,
+  nombre VARCHAR(255) NOT NULL,
+  descripcion LONGTEXT,
+  email VARCHAR(255) NOT NULL,
+  telefono VARCHAR(255),
+  ubicacion VARCHAR(255),
+  logo VARCHAR(255),
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  FOREIGN KEY (usuario_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Tabla ofertas
+CREATE TABLE IF NOT EXISTS ofertas (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  empresa_id BIGINT UNSIGNED NOT NULL,
+  titulo VARCHAR(255) NOT NULL,
+  descripcion LONGTEXT NOT NULL,
+  salario DECIMAL(12,2),
+  categoria VARCHAR(255) NOT NULL,
+  ubicacion VARCHAR(255) NOT NULL,
+  fecha_vencimiento DATE,
+  estado VARCHAR(255) DEFAULT 'activa',
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  FOREIGN KEY (empresa_id) REFERENCES empresas(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Tabla postulaciones
+CREATE TABLE IF NOT EXISTS postulaciones (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  usuario_id BIGINT UNSIGNED NOT NULL,
+  oferta_id BIGINT UNSIGNED NOT NULL,
+  estado VARCHAR(255) DEFAULT 'pendiente',
+  cv VARCHAR(255),
+  carta_presentacion LONGTEXT,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  UNIQUE KEY unique_usuario_oferta (usuario_id, oferta_id),
+  FOREIGN KEY (usuario_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (oferta_id) REFERENCES ofertas(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Tablas por defecto de Laravel
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+  email VARCHAR(255) PRIMARY KEY,
+  token VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS sessions (
+  id VARCHAR(255) PRIMARY KEY,
+  user_id BIGINT UNSIGNED,
+  ip_address VARCHAR(45),
+  user_agent TEXT,
+  payload LONGTEXT NOT NULL,
+  last_activity INT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS cache (
+  key VARCHAR(255) PRIMARY KEY,
+  value MEDIUMTEXT NOT NULL,
+  expiration INT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS cache_locks (
+  key VARCHAR(255) PRIMARY KEY,
+  owner VARCHAR(255) NOT NULL,
+  expiration INT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS jobs (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  queue VARCHAR(255) NOT NULL,
+  payload LONGTEXT NOT NULL,
+  exception LONGTEXT,
+  failed_at TIMESTAMP NULL DEFAULT NULL,
+  INDEX idx_queue (queue)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS job_batches (
+  id VARCHAR(255) PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  total_jobs INT NOT NULL,
+  pending_jobs INT NOT NULL,
+  failed_jobs INT NOT NULL,
+  failed_job_ids LONGTEXT NOT NULL,
+  options MEDIUMTEXT,
+  cancelled_at TIMESTAMP NULL DEFAULT NULL,
+  created_at INT NOT NULL,
+  finished_at INT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS failed_jobs (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  uuid VARCHAR(255) UNIQUE NOT NULL,
+  connection TEXT NOT NULL,
+  queue TEXT NOT NULL,
+  payload LONGTEXT NOT NULL,
+  exception LONGTEXT NOT NULL,
+  failed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS migrations (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  migration VARCHAR(255) NOT NULL,
+  batch INT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
